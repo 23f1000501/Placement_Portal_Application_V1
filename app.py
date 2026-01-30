@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask , render_template, redirect, url_for, request
 from models.model import *
 
 
@@ -33,14 +33,14 @@ with app.app_context():
 
         db.session.commit()
 
+        print("Admin and other necessary models created programmatically")
+
+
 
 
 @app.route('/')
 def test():
-
-    admin = Admin.query.first()
-
-    return f'{admin.username} + {admin.password}'
-
+    
+    return render_template("index.html")
 
 
