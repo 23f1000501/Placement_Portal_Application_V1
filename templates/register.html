@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+
+<html>
+	<head>
+
+		<meta charset='utf-8'>
+		<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+
+		<title>Register</title>
+
+	</head>
+
+	<body>
+		<div>
+			<div>
+				<select  name="user_type" id="user_type_global">
+					<option selected value="student">Student</option>
+					<option value="company">Company</option>
+				</select>
+			</div>
+
+			<div>
+
+				<form id="student_form" action="/register" method='post'>
+
+					<label for="name">Name</label>
+					<input type="text" required name="name" id="student_name">
+
+					<label for="branch">Branch</label>
+					<input type="text" required name="branch" id="student_branch">
+
+					<label for="year">Year</label>
+					<input type="text" required name="year" id="student_year">
+							
+					<label for="roll_number">Roll Number</label>
+					<input type="text" required name="roll_number" id="student_roll_number">
+
+					<label for="contact">Contact</label>
+					<input type="text" required name="contact" id="student_contact">
+
+					<label for="password">Password</label>
+					<input type="password" name="password" id="student_password" required>
+
+					<label for="confirm_password">Confirm Password</label>
+					<input type="password" name="confirm_password" id="student_confirm_password" required>
+
+					<p id="student_password_check_message"></p>
+					<input type="hidden" name="user_type" value="student" >
+
+					<input type="submit" value="Submit" disabled id="student_submit_button">
+				</form>
+
+			</div>
+
+			<div>
+
+                                <form id="company_form" action="/register" method='post'>
+
+					<label for="username">Username</label>
+                                        <input type="text" required name="username" id="company_username">
+
+
+                                        <label for="name">Name</label>
+                                        <input type="text" required name="name" id="company_name">
+
+                                         <label for="website">Website</label>
+                                        <input type="text" required name="website" id="company_website">
+
+                                         <label for="description">Description</label>
+                                        <input type="text" required name="description" id="company_description">
+
+                                        <label for="hr_name">HR Name</label>
+                                        <input type="text" required name="hr_name" id="company_hr_name">
+
+                                         <label for="hr_contact">HR Contact</label>
+                                        <input type="text" required name="hr_contact" id="company_hr_contact">
+
+                                        <label for="password">Password</label>
+                                        <input type="password" name="password" id="company_password" required>
+
+                                        <label for="confirm_password">Confirm Password</label>
+                                        <input type="password" name="confirm_password" id="company_confirm_password" required>
+
+					<p id="company_password_check_message"></p>
+					
+					<input type="hidden" name="user_type" value="company" >
+
+                                        <input type="submit" value="Submit" disabled id="company_submit_button">
+                                </form>
+
+                        </div>
+			
+		</div>
+
+		<script>
+			const selector = document.getElementById("user_type_global");
+			const student_form = document.getElementById("student_form");
+			const company_form = document.getElementById("company_form");
+
+			company_form.style.display = "none";
+
+
+			selector.addEventListener("change", function () {
+				if ( this.value == "student" )
+				{
+					student_form.style.display = "block";
+					company_form.style.display = "none";
+
+				}
+				else
+				{
+					student_form.style.display = "none";
+                                        company_form.style.display = "block";
+				}
+
+			});
+
+
+			//password checkingn now first for student then for company
+
+			function studentPasswordCheck()
+			{
+				const password = document.getElementById("student_password").value;
+				const confirm_password = document.getElementById("student_confirm_password").value;
+
+				const msg = document.getElementById("student_password_check_message");
+				const submit = document.getElementById("student_submit_button");
+
+				if ( password == confirm_password )
+				{
+					msg.textContent = "Passwords match";
+					submit.disabled = false;
+					msg.style.color = "green";
+				}
+				else
+				{
+					msg.textContent = "Password do not match !!";
+					submit.disabled = true;
+					msg.style.color = "red";
+				}
+			}
+
+
+			//now company
+
+                        function companyPasswordCheck()
+                        {
+                                const password = document.getElementById("company_password").value;
+                                const confirm_password = document.getElementById("company_confirm_password").value;
+
+                                const msg = document.getElementById("company_password_check_message");
+                                const submit = document.getElementById("company_submit_button");
+
+                                if ( password == confirm_password )
+                                {
+                                        msg.textContent = "Passwords match";
+                                        submit.disabled = false;
+                                        msg.style.color = "green";
+                                }
+                                else
+                                {
+                                        msg.textContent = "Password do not match !!";
+                                        submit.disabled = true;
+                                        msg.style.color = "red";
+                                }
+                        }
+
+
+				<!-- document.getElementById("student_password").oninput = studentPasswordCheck; -->
+			document.getElementById("student_confirm_password").oninput = studentPasswordCheck;
+			
+			<!--document.getElementById("company_password").oninput = companyPasswordCheck;-->
+			document.getElementById("company_confirm_password").oninput = companyPasswordCheck;
+
+
+		</script>
+
+	</body>
+
+</html>

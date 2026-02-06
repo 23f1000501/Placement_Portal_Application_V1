@@ -10,9 +10,41 @@
 	<body>
 
 		<div>
-			<div>LOGIN</div>
 			<div>
-				<form action='/login' method='post'></form>
+				{% with messages = get_flashed_messages(with_categories=true) %}
+					{% if messages %}
+						{% for category, message in messages %}
+							<div class="{{category}}">
+								{{message}}
+							</div>
+						{% endfor %}
+					{% endif %}
+				{% endwith %}
+			</div>
+
+			<div>LOGIN</div>
+			<div><a href='/register'>Register</a></div>
+			<div>
+				<div>
+					<form action='/login' method='post'>
+						<label for="username">Username</label>
+						<input type="text" name="username" required>
+
+						<label for="password">Password</label>
+						<input type="password" name="password" required>
+						
+						<label for="user_type">Logging in as</label>
+						<select name="user_type">
+							<option value="Admin">Admin</option>
+							<option value="Student" selected>Student</option>
+							<option value="Company">Company</option>
+						</select>
+
+						<input type="submit" value="Submit">
+					</form>
+				</div>
+
+
 			</div>
 		</div>
 

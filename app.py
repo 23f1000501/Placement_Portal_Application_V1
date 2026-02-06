@@ -1,12 +1,19 @@
 from flask import Flask , render_template, redirect, url_for, request
 from models.model import *
 
+from blueprints.login import login_bp
+from blueprints.register import register_bp
+
 
 app = Flask(__name__)
 
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///placement.db"
 
 db.init_app(app)
+
+app.register_blueprint(login_bp)
+app.register_blueprint(register_bp)
+app.secret_key = "nitil_poddar"
 
 with app.app_context():
     
@@ -39,7 +46,7 @@ with app.app_context():
 
 
 @app.route('/')
-def test():
+def index():
     
     return render_template("index.html")
 
