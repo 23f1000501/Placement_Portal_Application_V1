@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Placement Drives{% endblock %}
+
+{% block content %}
+
+	<h1>Manage Placement Drives</h1>
+
+	<table border="1">
+	    <tr>
+		<th>ID</th>
+		<th>Company</th>
+		<th>Job Title</th>
+		<th>Status</th>
+		<th>Actions</th>
+	    </tr>
+
+	    {% for drive in drives %}
+	    <tr>
+		<td>{{ drive.id }}</td>
+		<td>{{ drive.company.company_name }}</td>
+		<td>{{ drive.job_title }}</td>
+		<td>{{ drive.status }}</td>
+		<td>
+		    <a href="{{ url_for('admin.approve_drive', id=drive.id) }}">Approve</a>
+		    <a href="{{ url_for('admin.close_drive', id=drive.id) }}">Close</a>
+		</td>
+	    </tr>
+	    {% endfor %}
+	</table>
+
+	<a href="{{ url_for('admin.dashboard') }}">Back</a>
+
+
+{% endblock %}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+
+<html>
+	<head>
+		<meta charset='utf-8'>
+		<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+
+		<title>Placement Info</title>
+	</head>
+
+	<body>
+		<div>
+			<div> <a href="{{ url_for('company.placement_drive_detail', id=placement_drive_id) }}"></div>
+
+			<div>
+				<div>
+					<table>
+						<tr>
+							<th>Students Applied</th>
+						</tr>
+
+						<tr>
+							<th>Name</th>
+							<th>Branch</th>
+							<th>Year</th>
+							<th>Status</th>
+						</tr>
+						
+						<div>
+						{% for student, application, status in students_applied %}
+						<tr>
+							<td>{{student.name}}</td>
+							<td>{{student.branch}}</td>
+							<td>{{student.year}}</td>
+							<td>{{status.value}}</td>
+							<td><a href="/company/change_application_status?status=shortlisted&id={{application.id}}">Shortlist</a></td>
+							<td><a href="/company/change_application_status?status=rejected&id={{application.id}}">Reject</a></td>
+						</tr>
+						{% endfor %}
+						</div>
+					</table>
+				</div>
+
+
+				<div>
+                                        <table>
+						<tr>                                                                                                                                                                <th>Students Shortlisted</th>                                                                                                                           </tr>
+                                                <tr>
+                                                        <th>Name</th>
+                                                        <th>Branch</th>
+                                                        <th>Year</th>
+                                                        <th>Status</th>
+                                                </tr>
+
+                                                <div>
+                                                {% for student, application, status in students_shortlisted %}
+                                                <tr>
+                                                        <td>{{student.name}}</td>
+                                                        <td>{{student.branch}}</td>
+                                                        <td>{{student.year}}</td>
+                                                        <td>{{status.value}}</td>
+                                                        <td><a href="/company/change_application_status?status=rejected&id={{application.id}}">Reject</a></td>
+                                                </tr>
+                                                {% endfor %}
+                                                </div>
+                                        </table>
+                                </div>
+
+
+
+				<div>
+                                        <table>
+						<tr>                                                                                                                                                                <th>Students Rejected</th>                                                                                                                           </tr>
+                                                <tr>
+                                                        <th>Name</th>
+                                                        <th>Branch</th>
+                                                        <th>Year</th>
+                                                        <th>Status</th>
+                                                </tr>
+
+                                                <div>
+                                                {% for student, application, status in students_applied %}
+                                                <tr>
+                                                        <td>{{student.name}}</td>
+                                                        <td>{{student.branch}}</td>
+                                                        <td>{{student.year}}</td>
+                                                        <td>{{status.value}}</td>
+                                                </tr>
+                                                {% endfor %}
+                                                </div>
+                                        </table>
+                                </div>
+
+
+
+
+
+
+			</div>
+
+
+		</div>
+
+

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Applications{% endblock %}
+
+{% block content %}
+
+<h1>Applications</h1>
+<a href="{{url_for('admin.dashboard')}}">Dashboard</a>
+
+<table border="1">
+    <tr>
+        <th>ID</th>
+        <th>Student</th>
+        <th>Drive</th>
+        <th>Status</th>
+        <th>Date</th>
+	<th>Action</th>
+    </tr>
+
+    {% for app in applications %}
+    <tr>
+        <td>{{ app.id }}</td>
+        <td>{{ app.student.name }}</td>
+        <td>{{ app.placement_drive.job_title }}</td>
+        <td>{{ app.status }}</td>
+        <td>{{ app.application_date }}</td>
+	<td><a href='/admin/close_application/{{app.id}}'>Change Status</a></td>
+    </tr>
+    {% endfor %}
+</table>
+
+<a href="{{ url_for('admin.dashboard') }}">Back</a>
+
+{% endblock %}

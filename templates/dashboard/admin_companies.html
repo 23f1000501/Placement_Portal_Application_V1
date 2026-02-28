@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Companies{% endblock %}
+
+{% block content %}
+
+	<h1>Manage Companies</h1>
+
+	<form action='/admin/search_company' method="post">
+                <label for="name">Name</label>
+                <input type='text' name='name' id='form_name'>
+		<label for="contact">Contact</label>
+		<input type="text" name=contact id="form_contact">
+                <input type='submit' value='Submit'>
+        </form>
+
+	<table>
+		<tr>
+			<th>ID</th>
+			<th>Name</th>
+			<th>Approved</th>
+			<th>Active</th>
+			<th>Actions</th>
+		</tr>
+
+		{% for company in companies %}
+	    <tr>
+		<td>{{ company.id }}</td>
+		<td>{{ company.company_name }}</td>
+		<td>{{ company.approval_status }}</td>
+		<td>{{ company.is_active }}</td>
+		<td>
+		    <a href="{{ url_for('admin.approve_company', id=company.id) }}">Approve</a>
+		    <a href="{{ url_for('admin.deactivate_company', id=company.id) }}">Deactivate</a>
+		</td>
+	    </tr>
+	    {% endfor %}
+	</table>
+
+	<a href="{{ url_for('admin.dashboard') }}">Back to Dashboard</a>
+
+
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Students{% endblock %}
+
+{% block content %}
+
+	<h1>Manage Students</h1>
+	<a href="{{url_for('admin.dashboard')}}">Dashboard</a>
+
+	<form action='/admin/search_student' method="post">
+		<label for="id">ID</label>
+		<input type='text' name='id' id='form_id'>
+		<label for="name">Name</label>
+                <input type='text' name='name' id='form_name'>
+		<label for="contact">Contact</label>
+                <input type='text' name='contact' id='form_contact'>
+		<label for="roll">Roll</label>
+                <input type='text' name='roll' id='form_roll'>
+		<input type='submit' value='Submit'>
+	</form>
+
+
+	<table border="1">
+	    <tr>
+		<th>ID</th>
+		<th>Name</th>
+		<th>Roll</th>
+		<th>Active</th>
+		<th>Actions</th>
+	    </tr>
+
+	    {% for student in students %}
+		    <tr>
+			<td>{{ student.id }}</td>
+			<td>{{ student.name }}</td>
+			<td>{{ student.roll }}</td>
+			<td>{{ student.is_active }}</td>
+			<td>
+			    <a href="{{ url_for('admin.deactivate_student', id=student.id) }}">Change Status</a>
+			</td>
+		    </tr>
+	    {% endfor %}
+	</table>
+
+{% endblock %}

@@ -11,7 +11,58 @@
 	</head>
 
 	<body>
-		<h1>Welcome to Company dashboard!</h1>
+		<div>
+			<div>
+				<div>
+					<h1>Welcome {{company.name}}</h1>
+				</div>
+
+				<div>
+					<nav>
+						<ul>Home</ul>
+						<ul>Logout</ul>
+					</nav>
+				</div>
+			</div>
+
+			<div>
+				<div>
+					<h3><a href="/company/add">Create New</a></h3>
+				</div>
+
+				<div>
+					<div>
+						<div>
+							<h3>Current Placement Drives</h3>
+						</div>
+
+
+
+						{% if placement_drives %}
+						<div>
+							{% for placement_drive in placement_drives %}
+								<div>
+									<div>{{placement_drive.job_title}}</div>
+									<div>{{placement_drive.job_description}}</div>
+									<div>{{placement_drive.eligibility}}</div>
+									<div>{{placement_drive.status}}</div>
+									<div><a href="/company/placement_drive_detail/{{placement_drive.id}}">View Details</a></div>
+									<div><a href="/company/delete/{{placement_drive.id}}">Delete</a></div>
+								</div>
+							{% endfor %}
+						</div>
+
+						{% else %}
+						<div>
+							<h2>No record found</h2>
+						</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+								
+		</div>
+
 	</body>
 </html>
 

@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, url_for, redirect, flash
+from flask import Blueprint, render_template, request, url_for, redirect, flash, session
 from models.model import *
 
 login_bp = Blueprint(
@@ -18,10 +18,21 @@ def login():
 
         student = Student.query.filter_by(roll=username).first()
 
-        if student:
-            return render_template("dashboard/student.html")
+        if student and student.password == password:
+            
+            if not student.is_active:
+                flash("Account Deactivated, contact admin", "info")
+                return redirect(url_for("index"))
+
+
+            session["type"] = "student"
+            session["id"] = student.id
+            return redirect(url_for("student.dashboard"))
+        elif student and student.password != password:
+            flash("Invalid Password", "info")
+            return redirect(url_for("index"))
         else:
-            flash("Student doesnot exists", "info")
+            flash("Student doesnot exists. Kindly register", "info")
             return redirect(url_for("index"))
 
 
@@ -29,10 +40,12 @@ def login():
 
         admin = Admin.query.filter_by(username=username).first()
 
-        if admin:
-            return render_template("dashboard/admin.html")
+        if admin and admin.password == password:
+            session["type"] = "admin"
+            session["id"] = admin.id
+            return redirect(url_for("admin.dashboard"))
         else:
-            flash("Admin doesnot exists", "info")
+            flash("Login Failed", "info")
             return redirect(url_for("index"))
 
 
@@ -40,8 +53,21 @@ def login():
 
         company = Company.query.filter_by(username=username).first()
 
-        if company:
-            return render_template("dashboard/company.html")
+        if company and company.password == password:
+
+            session["type"] = "company"
+            session["id"] = company.id
+            
+            if not company.is_active:
+                flash("Account Deactivated", "info")
+                return redirect(url_for("index"))
+
+            elif not company.approval_status:
+                flash("Pending Admin approval", "info")
+                return redirect(url_for("index"))
+            else:
+                return redirect(url_for("company.dashboard"))
+
         else:
             flash("Company doesnot exists", "info")
             return redirect(url_for("index"))
@@ -51,7 +77,8 @@ def login():
         return redirect(url_for("index"))
 
 
-
-
-    return f"<h1>The username is {username} and user_type is {user_type}</h1>"
+@login_bp.route('/logout')
+def logout():
+    session.clear()
+    return redirect(url_for('index'))
 
