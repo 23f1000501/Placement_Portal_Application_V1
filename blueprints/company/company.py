@@ -3,115 +3,143 @@ from models.model import *
 
 company_bp = Blueprint("company", __name__, url_prefix="/company")
 
-@company_bp.route("/", methods=["GET"])
+
+@company_bp.route('/')
 def dashboard():
+    print(f'{session.get("id")}:{session.get("type")}')
+    if not session.get('id') or session.get('type') != 'company':
+        print("redirecting to index")
+        return redirect(url_for('index'))
     
-    if session.get('id'):
-        if session.get('type') == "company":
-
-            company = Company.query.filter_by(id=session.get('id')).first()
-            placement_drives = Placement_Drive.query.all()
-
-            return render_template("dashboard/company.html", placement_drives=placement_drives, company=company)
-        else:
-            if session.get('type') == "admin":
-                return redirect(url_for("admin.adshboard"))
-            elif session.get('type') == "student":
-                return redirect(url_for("student.dashboard"))
-            else:
-                session.clear()
-                return redirect(url_for("index"))
-    else:
-        return redirect(url_for("index"))
+    company = Company.query.filter_by(id = session.get('id')).first()
+    drives = Placement_Drive.query.filter_by(company_id=company.id).all()
 
 
+    return render_template('dashboard/company.html', company=company, drives=drives)
 
-@company_bp.route("/add", methods=["GET", "POST"])
-def create_placement_drive():
+
+@company_bp.route('/create_drive', methods=['POST'])
+def create_drive():
+
+    if not session.get('id') or session.get('type') != 'company':
+        return redirect(url_for('index'))
+
+    job_title = request.form.get('job_title', "")
+    job_description = request.form.get('job_description', "")
+    eligibility = request.form.get('eligibility', "")
+    deadline = request.form.get('deadline', "")
+
+    if len(job_title) == 0 or len(job_description) == 0 or len(eligibility) == 0 or len(deadline) == 0:
+        flash("Missing details in placement drive form", "info")
+        return redirect(url_for('company.dashboard'))
     
-    if session.get('id'):
-        
-        if session.get('type') == "company":
-            
-            if request.method == "GET":
-                return render_template("dashboard/create_new_placement_drive.html")
-
-            else:
-                
-                company_id = session.get("id")
-                job_title = request.form.get("job_title")
-                job_description = request.form.get("job_description")
-                eligibility = request.form.get("eligibility")
-                deadline = request.form.get("deadline")
-                status = "Active"
-
-                new_placement_drive = Placement_Drive(company_id=company_id, job_title=job_title, job_description=job_description, eligibility=eligibility, deadline=deadline, status=status)
-
-                db.session.add(new_placement_drive)
-                db.session.commit()
-
-                return redirect(url_for("company.dashboard"))
-
-        else:
-            return redirect(url_for("company.dashboard"))
-
     else:
-        return redirect(url_for("index"))
+
+        new_drive = Placement_Drive(job_title=job_title, job_description=job_description, eligibility=eligibility, deadline=deadline, status='pending', company_id=session.get('id'))
+        db.session.add(new_drive)
+        db.session.commit()
+
+        flash("Drive successfully created, waiting for admin approval", "info")
+        return redirect(url_for('company.dashboard'))
 
 
-@company_bp.route("/delete/<int:id>", methods=["GET"])
-def delete_placement_drive(id):
-
-    if session.get('id'):
-
-        if session.get('type') == "company":
-
-            if request.method == "GET":
-
-                placement_drive = Placement_Drive.query.filter_by(id=id).first()
-
-                db.session.delete(placement_drive)
-                db.session.commit()
-
-                return redirect(url_for("company.dashboard"))
-
-            else:
-                return redirect(url_for("company.dashboard"))
+@company_bp.route('/view_drive')
+def view_drive():
 
 
-        else:
-            return redirect(url_for("company.dashboard"))
+    if not session.get('id') or session.get('type') != 'company':
+        return redirect(url_for('index'))
+    
+    drive_id = request.args.get('drive_id')
 
-    else:
-        return redirect(url_for("index"))
+    if not drive_id:
+        print('lala land')
+        return redirect(url_for('company.dashboard'))
 
+    drive = Placement_Drive.query.filter(Placement_Drive.id==drive_id, Placement_Drive.company_id==session.get('id')).first()
+    
+    if not drive:
+        print('lala land 22')
+        return redirect(url_for('company.dashboard'))
 
-@company_bp.route("/placement_drive_detail/<int:id>", methods=['GET'])
-def placement_drive_detail(id):
-    if session.get('id'):
-
-        if session.get('type') == "company":
-
-            if request.method == "GET":
-
-                placement_drive = Placement_Drive.query.filter_by(id=id).first()
-
-                applications = Application.query.filter_by(drive_id=id).all()
-
-                students_shortlisted = (db.session.query(Student, Application, Status).join(Application, Application.student_id == Student.id)).filter( Application.drive_id == id, Application.status == 'shortlisted').all()
-
-                students_applied = (db.session.query(Student, Application, Status)).join(Application, Application.student_id == Student.id).filter( Application.drive_id == id, Application.status == 'applied').all()
-
-                students_rejected = (db.session.query(Student, Application, Status)).join(Application, Application.student_id == Student.id).filter( Application.drive_id == id, Application.status == 'rejected').all()
-
-                return render_template('dashboard/placement_info.html', students_applied=students_applied, students_shortlisted=students_shortlisted, students_rejected=students_rejected, placement_drive_id=id)
-
-            else:
-                return redirect(url_for("company.dashboard"))
+    if drive and drive.status == 'pending':
+        flash('Drive not approved. Contact admin', 'info')
+        return redirect(url_for('company.dashboard'))
 
 
-        else:
-            return redirect(url_for("company.dashboard"))
 
-    else:
-        return redirect(url_for("index"))
+    company = Company.query.filter_by(id=session.get('id')).first()
+    applications = Application.query.filter_by(drive_id=drive.id).all()
+    
+    return render_template('dashboard/company_drive.html', drive=drive, company=company, applications=applications)
+
+@company_bp.route('/close_drive')
+def close_drive():
+
+    if not session.get('id') or session.get('type') != 'company':
+        return redirect(url_for('index'))
+
+    drive_id = request.args.get('drive_id')
+
+    drive = Placement_Drive.query.filter(Placement_Drive.id==drive_id, Placement_Drive.company_id==session.get('id')).first()
+
+    if not drive:
+        flash('Invalid operation', "info")
+        return redirect(url_for('company.dashboard'))
+
+    if drive.status == 'pending':
+        flash('Drive has not been approved by Admin', 'info')
+        return redirect(url_for('company.dashboard'))
+
+    if drive.status == 'closed':
+        flash('Drive has already been closed!', 'info')
+        return redirect(url_for('company.dashboard'))
+
+
+    applications = Application.query.filter_by(drive_id=drive_id).all()
+
+    for application in applications:
+        if application.status != 'selected':
+            application.status = 'rejected'
+    
+
+    drive.status = 'closed'
+    db.session.commit()
+
+    return redirect(url_for('company.dashboard'))
+
+
+
+@company_bp.route('/update_application')
+def update_application():
+
+    if not session.get('id') or session.get('type') != 'company':
+        return redirect(url_for('index'))
+    
+    application_id, status = request.args.get('application_id'), request.args.get('status')
+    
+    application = Application.query.filter_by(id=application_id).first()
+
+    if not application:
+        flash('Invalid operation', 'info')
+        return redirect(url_for('company.dashboard'))
+
+    drive = Placement_Drive.query.filter_by(id=application.drive_id).first()
+
+    if not drive:
+        flash('Invalid operation', 'info')
+        return redirect(url_for('company.dashboard'))
+
+    if drive.company_id != session.get('id'):
+        flash('Illegal Operation', 'info')
+        return redirect(url_for('company.dashboard'))
+    
+    if status not in ['shortlisted', 'selected', 'rejected']:
+        flash("Invalid status", "info")
+        return redirect(url_for('company.dashboard'))
+
+    application.status = status
+
+    db.session.commit()
+
+    return redirect(url_for('company.view_drive', drive_id=application.drive_id))

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}{{company.company_name}}'s Dashboard{% endblock %}
+
+{% block content %}
+
+<h1>Hello {{company.company_name}}</h1>
+
+<a href="{{url_for('company.dashboard')}}">Dashboard</a>
+<a href="{{url_for('login.logout')}}">Logout</a>
+
+
+<form action='/company/create_drive' method='post'>
+	<label for='job_title'>Title</label>
+	<input type='text' name='job_title'>
+
+	<label for='job_description'>Description</label>
+	<input type='text' name='job_description'>
+
+	<label for='eligibility'>Eligibility</label>
+	<input type='text' name='eligibility'>
+
+	<label for='deadline'>Deadline</label>
+	<input type='date' name='deadline'>
+
+	<input type='submit' value='Submit'>
+</form>
+
+
+{% block body %}{% endblock %}
+
+
+{% endblock %}

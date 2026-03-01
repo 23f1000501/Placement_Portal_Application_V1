@@ -1,68 +1,33 @@
-<!DOCTYPE html>
+{% extends 'company_base.html' %}
+{% block body  %}
 
-<html>
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<h2>Your Placement Drives</h2>
 
-		<title>
-			Company Dashboard
-		</title>
-	</head>
+<table border='1'>
+	<tr>
+		<th>Title</th>
+		<th>Description</th>
+		<th>Deadline</th>
+		<th>Statis</th>
+		<th>Applicants</th>
+		
+		<th>Actions</th>
 
-	<body>
-		<div>
-			<div>
-				<div>
-					<h1>Welcome {{company.name}}</h1>
-				</div>
+	</tr>
 
-				<div>
-					<nav>
-						<ul>Home</ul>
-						<ul>Logout</ul>
-					</nav>
-				</div>
-			</div>
+	{% for drive in drives %}
+	<tr>
+		<td>{{drive.job_title}}</td>
+		<td>{{drive.job_description}}</td>
+		<td>{{drive.deadline}}</td>
+		<td>{{drive.status}}</td>
+		<td>{{drive.applications|length}}</td>
+		<td>
+			<a href="{{ url_for('company.view_drive', drive_id=drive.id) }}">View</a>
+			<a href="{{ url_for('company.close_drive', drive_id=drive.id) }}">Close Drive</a>
+		</td>
+	</tr>
+	{% endfor %}
+</table>
 
-			<div>
-				<div>
-					<h3><a href="/company/add">Create New</a></h3>
-				</div>
-
-				<div>
-					<div>
-						<div>
-							<h3>Current Placement Drives</h3>
-						</div>
-
-
-
-						{% if placement_drives %}
-						<div>
-							{% for placement_drive in placement_drives %}
-								<div>
-									<div>{{placement_drive.job_title}}</div>
-									<div>{{placement_drive.job_description}}</div>
-									<div>{{placement_drive.eligibility}}</div>
-									<div>{{placement_drive.status}}</div>
-									<div><a href="/company/placement_drive_detail/{{placement_drive.id}}">View Details</a></div>
-									<div><a href="/company/delete/{{placement_drive.id}}">Delete</a></div>
-								</div>
-							{% endfor %}
-						</div>
-
-						{% else %}
-						<div>
-							<h2>No record found</h2>
-						</div>
-						{% endif %}
-					</div>
-				</div>
-			</div>
-								
-		</div>
-
-	</body>
-</html>
-
+{% endblock %}

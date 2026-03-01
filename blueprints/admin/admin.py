@@ -159,13 +159,13 @@ def view_drives():
 
     return render_template("dashboard/admin_drives.html", drives=drives)
 
-@admin_bp.route('/approve_drive/<int:id>')
-def approve_drive(id):
+@admin_bp.route('/approve_drive/')
+def approve_drive():
 
     if not session.get('id') or session.get('type') != 'admin':
         return redirect(url_for("index"))
 
-    drive = Placement_Drive.query.filter(id=id)
+    drive = Placement_Drive.query.filter_by(id=request.args.get('id')).first()
 
     if drive:
         drive.status = "approved"
@@ -180,7 +180,7 @@ def close_drive(id):
     if not session.get('id') or session.get('type') != 'admin':
         return redirect(url_for("index"))
 
-    drive = Placement_Drive.query.filter(id=id)
+    drive = Placement_Drive.query.filter_by(id=id).first()
 
     if drive:
         drive.status = "closed"

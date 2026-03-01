@@ -1,0 +1,104 @@
+{% extends 'company_base.html' %}
+
+{% block body %}
+
+<h2>Drive Details</h2>
+
+<p><strong>Title:</strong> {{drive.job_title}}</p>
+<p><strong>Description:</strong> {{drive.job_description}}</p>
+<p><strong>Eligibility:</strong> {{drive.eligibility}}</p>
+<p><strong>Deadline:</strong> {{drive.deadline}}</p>
+
+
+<hr>
+
+<h3>Shortlisted Applicants</h3>
+
+<table border="1">
+	<tr>
+		<th>Student</th>
+		<th>Branch</th>
+		<th>Year</th>
+		<th>Resume</th>
+		<th>Status</th>
+		<th>Actions</th>
+	</tr>
+
+	{% for application in applications %}
+	{% if application.status == 'shortlisted' %}
+	<tr>
+		<td>{{application.student.name}}</td>
+		<td>{{application.student.branch}}</td>
+		<td>{{application.student.year}}</td>
+		<td><a href="{{ url_for('static', filename = 'resumes/'+ application.student.resume) }}" target='_blank'>View resume</a></td>
+		<td>{{application.status}}</td>
+		<td>
+			
+			<a href="{{url_for('company.update_application', application_id=application.id, status='selected')}}">Select</a>
+			<a href="{{url_for('company.update_application', application_id=application.id, status='rejected')}}">Reject</a>
+		</td>
+	</tr>
+	{% endif %}
+	{% endfor %}
+</table>
+
+
+
+<h3>Selected Applicants</h3>
+
+<table border="1">
+        <tr>
+                <th>Student</th>
+                <th>Branch</th>
+                <th>Year</th>
+                <th>Resume</th>
+                <th>Status</th>
+                <th>Actions</th>
+        </tr>
+
+        {% for application in applications %}
+        {% if application.status == 'selected' %}
+        <tr>
+                <td>{{application.student.name}}</td>
+                <td>{{application.student.branch}}</td>
+                <td>{{application.student.year}}</td>
+                <td><a href="{{ url_for('static', filename = 'resumes/'+ application.student.resume) }}" target='_blank'>View resume</a></td>
+                <td>{{application.status}}</td>
+                <td>
+                        <a href="{{url_for('company.update_application', application_id=application.id, status='rejected')}}">Reject</a>
+                </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+</table>
+
+
+
+
+<h3>Rejected Applicants</h3>
+
+<table border="1">
+        <tr>
+                <th>Student</th>
+                <th>Branch</th>
+                <th>Year</th>
+                <th>Resume</th>
+                <th>Status</th>
+                
+        </tr>
+
+        {% for application in applications %}
+        {% if application.status == 'rejected' %}
+        <tr>
+                <td>{{application.student.name}}</td>
+                <td>{{application.student.branch}}</td>
+                <td>{{application.student.year}}</td>
+                <td><a href="{{ url_for('static', filename = 'resumes/'+ application.student.resume) }}" target='_blank'>View resume</a></td>
+                <td>{{application.status}}</td>
+                
+        </tr>
+        {% endif %}
+        {% endfor %}
+</table>
+
+{% endblock %}

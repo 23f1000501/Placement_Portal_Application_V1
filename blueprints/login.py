@@ -59,7 +59,7 @@ def login():
             session["id"] = company.id
             
             if not company.is_active:
-                flash("Account Deactivated", "info")
+                flash("Company Account has been Deactivated", "info")
                 return redirect(url_for("index"))
 
             elif not company.approval_status:
