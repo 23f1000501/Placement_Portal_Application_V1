@@ -5,6 +5,7 @@ from blueprints.login import login_bp
 from blueprints.register import register_bp
 from blueprints.company.company import company_bp
 from blueprints.admin.admin import admin_bp
+from blueprints.student.student import student_bp
 
 import os
 
@@ -24,6 +25,7 @@ app.register_blueprint(login_bp)
 app.register_blueprint(register_bp)
 app.register_blueprint(company_bp)
 app.register_blueprint(admin_bp)
+app.register_blueprint(student_bp)
 app.secret_key = "nitil_poddar"
 
 with app.app_context():

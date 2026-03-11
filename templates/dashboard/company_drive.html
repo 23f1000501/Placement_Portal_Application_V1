@@ -12,6 +12,40 @@
 
 <hr>
 
+
+
+
+<h3>Applied Applicants</h3>
+
+<table border="1">
+        <tr>
+                <th>Student</th>
+                <th>Branch</th>
+                <th>Year</th>
+                <th>Resume</th>
+                <th>Status</th>
+		<th>Action</th>
+
+
+        </tr>
+
+        {% for application in applications %}
+        {% if application.status == 'applied' %}
+        <tr>
+                <td>{{application.student.name}}</td>
+                <td>{{application.student.branch}}</td>
+                <td>{{application.student.year}}</td>
+                <td><a href="{{ url_for('static', filename = 'resumes/'+ application.student.resume) }}" target='_blank'>View resume</a></td>
+                <td>{{application.status}}</td>
+		<td><a href="{{url_for('company.update_application', application_id=application.id, status='shortlisted')}}">Shortlist</a></td>
+
+        </tr>
+        {% endif %}
+        {% endfor %}
+</table>
+
+
+
 <h3>Shortlisted Applicants</h3>
 
 <table border="1">

@@ -3,6 +3,8 @@ from flask import current_app
 from models.model import *
 from werkzeug.utils import secure_filename
 
+from datetime import datetime
+
 import os
 
 register_bp = Blueprint('register', __name__, url_prefix='/register')
@@ -31,7 +33,7 @@ def register_user():
 
             if resume_file and resume_file.filename != "":
                 filename = secure_filename(resume_file.filename)
-                filename = f'{roll}_{filename}'
+                filename = f'{str(datetime.now().timestamp()).split('.')[0]}_{roll}_{filename}'
                 save_path = os.path.join(current_app.config["UPLOAD_FOLDER"], filename)
                 resume_file.save(save_path)
             else:
